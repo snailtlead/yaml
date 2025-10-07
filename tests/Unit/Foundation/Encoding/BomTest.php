@@ -3,12 +3,17 @@
 namespace Tests\Unit\Foundation\Encoding;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Snailtlead\Yaml\Foundation\Encoding\Bom;
 use Snailtlead\Yaml\Foundation\Encoding\Encoding;
 use Snailtlead\Yaml\Interfaces\Encoding\BomInterface;
 use ReflectionProperty;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Comprehensive test suite for the {@see Bom} class.
@@ -31,11 +36,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The tests aim to ensure robustness, correctness, and adherence to the
  * specified behavior as defined in {@see BomInterface} and {@see Bom} class.
  *
- * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom
- * @group Encoding
- *
  * @author snailtlead (Alexey Kazakov) <https://github.com/snailtlead>
  */
+#[CoversClass(Bom::class)]
+#[Group('Encoding')]
+#[UsesClass(Encoding::class)]
 final class BomTest extends TestCase
 {
     /**
@@ -82,14 +87,6 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::detect
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::__construct
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::createPattern
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::getEncoding
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::getLength
-     * @dataProvider supportedBomProvider
-     *
      * Tests that all supported Byte Order Marks (BOMs) are correctly detected
      * at the beginning of a string, and that the resulting Bom instance
      * has the correct encoding and length.
@@ -100,6 +97,8 @@ final class BomTest extends TestCase
      * @param Encoding $expectedEncoding The expected Encoding enum case.
      * @param int $expectedLength The expected length of the BOM.
      */
+    #[Test]
+    #[DataProvider('supportedBomProvider')]
     public function it_detects_all_supported_bom(string $content, string $expectedBomBytes, Encoding $expectedEncoding, int $expectedLength): void
     {
         $detectedBom = Bom::detect($content);
@@ -126,15 +125,13 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::detect
-     * @dataProvider noBomProvider
-     *
      * Tests that BOM detection correctly returns null when no BOM is present
      * at the beginning of a string, or when the string is empty.
      *
      * @param string $content The input string to check for BOM.
      */
+    #[Test]
+    #[DataProvider('noBomProvider')]
     public function it_returns_null_when_no_bom_is_present(string $content): void
     {
         self::assertNull(Bom::detect($content));
@@ -142,15 +139,13 @@ final class BomTest extends TestCase
 
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::detect
-     *
      * Tests that BOM detection prioritizes longer BOM sequences over shorter
      * ones if they share a common prefix, ensuring correct identification
      * due to the order in `supportedEncodingsMap` and regex generation.
      * This specifically checks the distinction between UTF-16 and UTF-32
      * when their initial bytes might overlap.
      */
+    #[Test]
     public function it_detects_longer_bom_before_shorter_bom_with_prefix(): void
     {
         // Content starting with UTF-32BE should be detected as UTF-32BE.
@@ -211,13 +206,6 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::make
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::__construct
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::getEncoding
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::getLength
-     * @dataProvider makeBomProvider
-     *
      * Tests that `make()` factory method correctly creates Bom instances
      * for all supported `Encoding` enum cases, verifying their bytes,
      * encoding type, and length.
@@ -226,6 +214,8 @@ final class BomTest extends TestCase
      * @param string $expectedBomBytes The raw bytes of the expected BOM.
      * @param int $expectedLength The expected length of the BOM.
      */
+    #[Test]
+    #[DataProvider('makeBomProvider')]
     public function it_makes_bom_for_supported_encodings(Encoding $encoding, string $expectedBomBytes, int $expectedLength): void
     {
         $bom = Bom::make($encoding);
@@ -235,9 +225,6 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::make
-     *
      * Tests that `make()` throws an `InvalidArgumentException` when an
      * `Encoding` enum case is provided that theoretically does not have
      * a defined BOM in the internal mapping.
@@ -251,6 +238,7 @@ final class BomTest extends TestCase
      * guard clause inside `Bom::make()` correctly throws the exception
      * if `array_find_key` (or its equivalent) were to return null.
      */
+    #[Test]
     public function it_throws_exception_for_unsupported_encoding_in_make(): void
     {
         // Use reflection to get the current values of static properties
@@ -366,10 +354,6 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::strip
-     * @dataProvider stripBomProvider
-     *
      * Tests that `strip()` correctly removes the BOM from the beginning
      * of a string if it's present, and leaves the string unchanged
      * if no BOM is found or if the BOM is not at the start.
@@ -379,6 +363,8 @@ final class BomTest extends TestCase
      * @param Bom $bomInstance The Bom instance to use for stripping.
      * @param string $expectedOutput The expected string after stripping.
      */
+    #[Test]
+    #[DataProvider('stripBomProvider')]
     public function it_strips_bom_from_string(string $input, Bom $bomInstance, string $expectedOutput): void
     {
         self::assertEquals($expectedOutput, $bomInstance->strip($input));
@@ -417,11 +403,6 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::isSame
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::equal
-     * @dataProvider bomEqualityProvider
-     *
      * Tests the `isSame()` instance method and the `equal()` static method,
      * ensuring they correctly compare two Bom instances based on their byte sequences.
      * This includes comparing identical, different, and null BOMs.
@@ -430,6 +411,8 @@ final class BomTest extends TestCase
      * @param BomInterface|null $bom2 The second BOM instance to compare.
      * @param bool $expectedResult The expected boolean result of the comparison.
      */
+    #[Test]
+    #[DataProvider('bomEqualityProvider')]
     public function it_compares_bom_for_equality(?BomInterface $bom1, ?BomInterface $bom2, bool $expectedResult): void
     {
         // Test static comparison - это уже null-safe благодаря Bom::equal
@@ -446,13 +429,11 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::getSupportedEncodings
-     *
      * Tests that `getSupportedEncodings()` returns an array of all `Encoding`
      * enum cases that have a defined BOM, and that the order matches the
      * internal configuration.
      */
+    #[Test]
     public function it_returns_supported_encodings(): void
     {
         $expectedEncodings = [
@@ -500,16 +481,14 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::__toString
-     * @dataProvider toStringProvider
-     *
      * Tests that casting a `Bom` instance to a string correctly returns
      * its raw byte sequence.
      *
      * @param Bom $bomInstance The Bom instance to cast.
      * @param string $expectedString The expected string representation.
      */
+    #[Test]
+    #[DataProvider('toStringProvider')]
     public function it_can_be_cast_to_string(Bom $bomInstance, string $expectedString): void
     {
         self::assertEquals($expectedString, (string) $bomInstance);
@@ -517,13 +496,11 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::__construct
-     *
      * Ensures that Bom instances are immutable, meaning their `bytes` property
      * cannot be changed after construction, and consequently, their encoding
      * and length also remain constant.
      */
+    #[Test]
     public function it_is_immutable(): void
     {
         $utf8Bom = Bom::make(Encoding::Utf8);
@@ -573,15 +550,13 @@ final class BomTest extends TestCase
     }
 
     /**
-     * @test
-     * @covers \Snailtlead\Yaml\Foundation\Encoding\Bom::detect
-     * @dataProvider partialBomProvider
-     *
      * Tests BOM detection with partial or genuinely non-BOM sequences at the beginning of the string.
      * An incomplete or incorrect BOM should not be detected as a valid BOM, returning null.
      *
      * @param string $partialBom The incomplete or non-BOM string.
      */
+    #[Test]
+    #[DataProvider('partialBomProvider')]
     public function it_does_not_detect_partial_bom(string $partialBom): void
     {
         self::assertNull(Bom::detect($partialBom));
