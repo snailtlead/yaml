@@ -1,0 +1,54 @@
+{
+  "name": "snailtlead/yaml",
+  "description": "A comprehensive, performant, and YAML 1.2.2 compliant PHP library for detailed parsing, emitting, and structured representation of YAML data, enabling advanced analysis.",
+  "version": "0.1.0",
+  "type": "library",
+  "keywords": ["yaml", "parser", "emitter", "serializer", "deserializer", "configuration", "1.2.2", "data transfer object", "DTO", "structured data", "abstract syntax tree", "AST"],
+  "homepage": "https://github.com/snailtlead/yaml",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Alexey Kazakov",
+      "email": "snailtlead@gmail.com",
+      "homepage": "https://github.com/snailtlead"
+    }
+  ],
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "require": {
+    "php": "^8.4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12.4",
+    "phpbench/phpbench": "^1.4",
+    "phpstan/phpstan": "^2.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "Snailtlead\\Yaml\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "lint": [
+      "@php vendor/bin/phpstan analyse"
+    ],
+    "test": [
+      "@php vendor/bin/phpunit"
+    ],
+    "test-coverage": [
+      "@php vendor/bin/phpunit --coverage-html build/coverage"
+    ],
+    "bench": [
+      "@php vendor/bin/phpbench run --report=aggregate"
+    ]
+  },
+  "config": {
+    "allow-plugins": {
+    }
+  }
+}
